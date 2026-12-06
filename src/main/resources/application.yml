@@ -11,6 +11,10 @@ spring:
   application:
     name: login-monitor
 
+logging:
+  level:
+    com.example.loginmonitor.security.LdapAuthenticationProvider: DEBUG
+
 app:
   demo:
     enabled: false
@@ -19,8 +23,8 @@ app:
   ldap:
     enabled: false
     url: ""
-    search-base: ""
-    user-search-filter: ""
+    search-base: "CN=Users,DC=BDC,DC=local"
+    user-search-filter: "(sAMAccountName={0})"
     user-dn-template: ""
     bind-dn: ""
     bind-password: ""
