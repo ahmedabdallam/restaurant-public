@@ -12,6 +12,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.naming.directory.SearchControls;
 import java.util.ArrayList;
@@ -22,6 +24,7 @@ import java.util.Map;
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class LdapAuthenticationProvider implements AuthenticationProvider {
+    private static final Logger log = LoggerFactory.getLogger(LdapAuthenticationProvider.class);
     private final LdapProperties properties;
     private final LdapContextSource contextSource;
 
@@ -45,8 +48,9 @@ public class LdapAuthenticationProvider implements AuthenticationProvider {
             contextSource.setPassword(properties.bindPassword());
         }
         contextSource.afterPropertiesSet();
-        if (!properties.url().toLowerCase(Locale.ROOT).startsWith("ldaps://")) {
-            throw new IllegalArgumentException("LDAP URL must use LDAPS (ldaps://)");
+        String ldapUrl = properties.url().toLowerCase(Locale.ROOT);
+        if (!ldapUrl.startsWith("ldap://") && !ldapUrl.startsWith("ldaps://")) {
+            throw new IllegalArgumentException("LDAP URL must use ldap:// or ldaps://");
         }
     }
 
@@ -83,6 +87,8 @@ public class LdapAuthenticationProvider implements AuthenticationProvider {
             }
             contextSource.afterPropertiesSet();
         } catch (Exception ex) {
+            log.warn("LDAP authentication failed for user {}: {}", username,
+                    ex.getClass().getSimpleName() + ": " + ex.getMessage());
             throw new BadCredentialsException("Invalid credentials");
         }
         List<GrantedAuthority> authorities = resolveRoles(username);
@@ -124,6 +130,8 @@ public class LdapAuthenticationProvider implements AuthenticationProvider {
                     String group = String.valueOf(groups.get(i));
                     String role = properties.groupRoles().entrySet().stream()
                             .filter(entry -> group.equalsIgnoreCase(entry.getKey())
+                                    || group.toLowerCase(Locale.ROOT).contains(
+                                        entry.getKey().toLowerCase(Locale.ROOT))
                                     || username.equalsIgnoreCase(entry.getKey()))
                             .map(Map.Entry::getValue)
                             .findFirst()
