@@ -21,4 +21,13 @@ Installation:
 7. Open http://localhost/fraud-simple/ or the Apache server hostname.
 
 If your backend is on another machine, replace 127.0.0.1:8080 with that machine's reachable IP.
+For a cross-laptop Apache setup, httpd-fraud-simple.conf must use the backend laptop/server IP, not 127.0.0.1.
+
+Cross-domain/network deployment:
+- The Apache laptop and backend laptop must share DNS/VPN routing or be in the same network.
+- Test backend reachability from the Apache laptop: curl.exe -k http://BACKEND_HOST:8080/api/auth/me
+- Test port reachability: Test-NetConnection BACKEND_HOST -Port 8080
+- Allow TCP 8080 through the backend Windows firewall.
+- Keep JAR and MySQL on the same deployment network.
+- The Apache laptop must also be able to reach the MySQL host at 172.21.64.41:3306 only if the JAR runs on the Apache laptop.
 Do not use 127.0.0.1 for cross-laptop communication.
