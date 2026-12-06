@@ -1,0 +1,46 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: false
+        same-site: lax
+
+spring:
+  application:
+    name: login-monitor
+
+app:
+  demo:
+    enabled: false
+    username: ""
+    password: ""
+  ldap:
+    enabled: false
+    url: ""
+    search-base: ""
+    user-search-filter: ""
+    user-dn-template: ""
+    bind-dn: ""
+    bind-password: ""
+    group-attribute: memberOf
+    group-roles:
+      "cn=login-monitor": "ROLE_MONITOR"
+  source:
+    mode: placeholder
+    jdbc-url: ""
+    host: ""
+    port: 3306
+    schema: dbxlogs
+    use-ssl: true
+    verify-server-certificate: true
+    username: ""
+    password: ""
+    query: ""
+  matching:
+    pattern: "(?i)LOGIN.*LOGIN_ATTEMPT"
+    event-type: LOGIN
+    event-sub-type: LOGIN_ATTEMPT
+    success-status: SID_EVENT_SUCCESS
+    failure-status: SID_EVENT_FAILURE

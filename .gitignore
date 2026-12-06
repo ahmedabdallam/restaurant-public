@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local environment and frontend dependencies
+/.env
+/.env.*
+!/.env.example
+/frontend/node_modules/
